@@ -44,7 +44,7 @@ MILES_PER_KM = 0.621371
 MAX_GRID = 45            # hard cap on surface resolution (cost control)
 MAX_RADIUS_KM = 12.0
 
-st.set_page_config(page_title="California Home Value Explorer", page_icon="🏡", layout="wide")
+st.set_page_config(page_title="California Home Value Explorer", page_icon=":material/home:", layout="wide")
 
 
 # ----------------------------------------------------------------------------- validation
@@ -71,25 +71,25 @@ class LatLon(BaseModel):
 
 
 HOME_PRESETS: dict[str, dict[str, Any]] = {
-    "🏡 Typical Family Home (3 bed · 2 bath · 1,800 sq ft)": {
+    "Typical Family Home (3 bed · 2 bath · 1,800 sq ft)": {
         "LivingArea": 1800, "BedroomsTotal": 3, "BathroomsTotalInteger": 2,
         "LotSizeSquareFeet": 6500, "YearBuilt": 1985, "Stories": 1, "GarageSpaces": 2,
         "AttachedGarageYN": True, "PoolPrivateYN": False, "ViewYN": False,
         "FireplaceYN": True, "NewConstructionYN": False, "AssociationFee": 0,
     },
-    "🏠 Starter / Cozy Home (2 bed · 1 bath · 1,150 sq ft)": {
+    "Starter / Cozy Home (2 bed · 1 bath · 1,150 sq ft)": {
         "LivingArea": 1150, "BedroomsTotal": 2, "BathroomsTotalInteger": 1,
         "LotSizeSquareFeet": 5000, "YearBuilt": 1965, "Stories": 1, "GarageSpaces": 1,
         "AttachedGarageYN": True, "PoolPrivateYN": False, "ViewYN": False,
         "FireplaceYN": False, "NewConstructionYN": False, "AssociationFee": 0,
     },
-    "🏘️ Spacious 2-Story (4 bed · 3 bath · 2,600 sq ft)": {
+    "Spacious 2-Story (4 bed · 3 bath · 2,600 sq ft)": {
         "LivingArea": 2600, "BedroomsTotal": 4, "BathroomsTotalInteger": 3,
         "LotSizeSquareFeet": 8000, "YearBuilt": 2002, "Stories": 2, "GarageSpaces": 2,
         "AttachedGarageYN": True, "PoolPrivateYN": False, "ViewYN": False,
         "FireplaceYN": True, "NewConstructionYN": False, "AssociationFee": 120,
     },
-    "✨ Luxury Estate (5 bed · 5 bath · 4,200 sq ft + pool & view)": {
+    "Luxury Estate (5 bed · 5 bath · 4,200 sq ft + pool & view)": {
         "LivingArea": 4200, "BedroomsTotal": 5, "BathroomsTotalInteger": 5,
         "LotSizeSquareFeet": 14000, "YearBuilt": 2015, "Stories": 2, "GarageSpaces": 3,
         "AttachedGarageYN": True, "PoolPrivateYN": True, "ViewYN": True,
@@ -238,7 +238,7 @@ SCOUT_HTML = r"""
   padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 </style></head><body>
 <div id="map"></div>
-<div class="hint">🖐 Drag the orange person onto any street — or click anywhere on the map</div>
+<div class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>Drag the orange person onto any street — or click anywhere on the map</div>
 <div class="panel"><h3>What your home would sell for here</h3>
  <div class="price" id="pp">—</div>
  <div class="diff" id="pd"></div>
@@ -262,13 +262,15 @@ function color(v){ let t=Math.max(0,Math.min(1,(v-lo)/Math.max(1,hi-lo)))*(stops
   const i=Math.min(stops.length-2,Math.floor(t)), f=t-i, a=stops[i], b=stops[i+1];
   return `rgb(${a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(',')})`; }
 
+const pinSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b5394" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:4px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const schoolSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b5394" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:4px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>';
 const dLat = (lats[1]-lats[0])/2, dLon = (lons[1]-lons[0])/2;
 const heat = L.layerGroup();
 for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const v=P[i*n+j]; if(v==null) continue;
   const m=D.meta[i*n+j];
   L.rectangle([[lats[i]-dLat,lons[j]-dLon],[lats[i]+dLat,lons[j]+dLon]],
     {stroke:false, fillColor:color(v), fillOpacity:0.42})
-   .bindTooltip(`<b>Estimated here: ${fmt(v)}</b><br>${m[1]} · ZIP ${m[0]}<br>🏫 ${m[2]}`,{sticky:true})
+   .bindTooltip(`<b>Estimated here: ${fmt(v)}</b><br>${m[1]} · ZIP ${m[0]}<br>${schoolSvg}${m[2]}`,{sticky:true})
    .addTo(heat); }
 heat.addTo(map);
 
@@ -321,7 +323,7 @@ function update(final){
   } else {
     diffEl.textContent = "";
   }
-  const where = r.m ? `📍 <b>${r.m[1]}</b> · ZIP ${r.m[0]}<br>🏫 ${r.m[2]}` : "";
+  const where = r.m ? `${pinSvg}<b>${r.m[1]}</b> · ZIP ${r.m[0]}<br>${schoolSvg}${r.m[2]}` : "";
   document.getElementById('ps').innerHTML = (r.v==null ? `<i>${r.why}</i><br>` : "") + where;
   scout.setTooltipContent(`<b>${r.v==null?"No estimate":fmt(r.v)}</b>`);
   if(final && r.v!=null){
@@ -345,7 +347,7 @@ if "lat" not in st.session_state:
     st.session_state.lat = float(base["Latitude"].median())
     st.session_state.lon = float(base["Longitude"].median())
 
-for k, v in HOME_PRESETS["🏡 Typical Family Home (3 bed · 2 bath · 1,800 sq ft)"].items():
+for k, v in HOME_PRESETS["Typical Family Home (3 bed · 2 bath · 1,800 sq ft)"].items():
     st.session_state.setdefault(f"in_{k}", v)
 
 
@@ -360,13 +362,13 @@ def set_location(lat: float, lon: float) -> None:
     try:
         loc = LatLon(lat=lat, lon=lon)
     except ValidationError:
-        st.toast("That spot is outside California coverage.", icon="⚠️")
+        st.toast("That spot is outside California coverage.", icon=":material/warning:")
         return
     st.session_state.lat, st.session_state.lon = loc.lat, loc.lon
 
 
 # ----------------------------------------------------------------------------- sidebar inputs
-st.sidebar.title("🏡 Describe the Home")
+st.sidebar.title(":material/home: Describe the Home")
 st.sidebar.selectbox(
     "Quick start preset",
     options=list(HOME_PRESETS.keys()),
@@ -375,7 +377,7 @@ st.sidebar.selectbox(
     help="Pick a common California home style to fill in typical numbers automatically, or adjust any field below.",
 )
 
-st.sidebar.caption("1️⃣ Basic Home Size (Required)")
+st.sidebar.caption(":material/straighten: **1. Basic Home Size (Required)**")
 living = st.sidebar.number_input(
     "Indoor living area (sq ft)", 400, 12000, step=50, key="in_LivingArea",
     help="Total heated indoor living space. A typical 3-bedroom California home is 1,500–2,000 sq ft.",
@@ -387,9 +389,9 @@ lot = st.sidebar.number_input(
     "Lot / yard size (sq ft)", 500, 500000, step=250, key="in_LotSizeSquareFeet",
     help="Total land parcel size including the house and yard. A standard suburban lot is 5,000–7,500 sq ft.",
 )
-st.sidebar.caption(f"💡 Your lot is **{lot_description(lot)}**")
+st.sidebar.caption(f":material/lightbulb: Your lot is **{lot_description(lot)}**")
 
-with st.sidebar.expander("2️⃣ Extra Features (Pool, View, Age, Garage…)", expanded=False):
+with st.sidebar.expander(":material/tune: 2. Extra Features (Pool, View, Age, Garage…)", expanded=False):
     st.caption("Optional—add these if you know them for a sharper estimate.")
     year_built = st.slider("Year built", 1900, 2026, key="in_YearBuilt")
     stories = st.select_slider("Floors / stories", options=[1, 2, 3], key="in_Stories")
@@ -403,12 +405,12 @@ with st.sidebar.expander("2️⃣ Extra Features (Pool, View, Age, Garage…)", 
                           help="Homeowners Association fee. Leave at $0 if none.")
 
 st.sidebar.divider()
-st.sidebar.caption("3️⃣ Choose a California Neighborhood")
+st.sidebar.caption(":material/location_on: **3. Choose a California Neighborhood**")
 city_counts = SALES["City"].value_counts()
 city_opts = ["— Pick a city —"] + city_counts[city_counts >= 20].index.sort_values().tolist()
 city_pick = st.sidebar.selectbox("Search by City", city_opts, index=0)
 zip_pick = st.sidebar.text_input("…or enter a 5-digit ZIP code", max_chars=5, placeholder="e.g. 90210 or 92618")
-if st.sidebar.button("📍 Move to this area", width="stretch"):
+if st.sidebar.button("Move to this area", icon=":material/location_on:", width="stretch"):
     sel = pd.DataFrame()
     if zip_pick.strip().isdigit():
         sel = SALES[SALES["PostalCode"].astype(str).str[:5] == zip_pick.strip()]
@@ -454,17 +456,17 @@ elif len(near_1km) >= 5 and band["mdape"] < 10:
 else:
     rel_label, rel_note = "Moderate Confidence", "Unique or higher-end area where individual home prices vary more."
 
-st.title("🏡 California Home Value Explorer")
+st.title(":material/home: California Home Value Explorer")
 st.markdown(
     "Find out what a home would sell for anywhere in California. **Adjust the home details on the left**, "
     "**click the map to pick a neighborhood**, or use **Street Scout** to drag a walker from street to street."
 )
 
 tab_val, tab_scout, tab_whatif, tab_about = st.tabs([
-    "💰 Home Price Estimate",
-    "🚶 Street Scout (Drag on Map)",
-    "🔧 Home Upgrades & What-If",
-    "ℹ️ How It Works",
+    ":material/payments: Home Price Estimate",
+    ":material/directions_walk: Street Scout (Drag on Map)",
+    ":material/build: Home Upgrades & What-If",
+    ":material/info: How It Works",
 ])
 
 with tab_val:
@@ -488,7 +490,7 @@ with tab_val:
 
         district = loc["DistrictNa"] if isinstance(loc["DistrictNa"], str) else "Local School District"
         st.markdown(
-            f"#### 📍 Neighborhood Snapshot\n"
+            f"#### :material/location_on: Neighborhood Snapshot\n"
             f"* **Location:** **{loc['City']}**, ZIP `{str(loc['PostalCode'])[:5]}` ({loc['CountyOrParish']} County)\n"
             f"* **School District:** {district}\n"
             f"* **Nearby Market Activity:** **{len(near_1km)} homes** sold within 0.6 miles "
@@ -509,9 +511,9 @@ with tab_val:
             notes.append("**Rural or low-turnover area:** Because fewer homes sold right next door, this estimate "
                          "draws from the nearest surrounding community.")
         for n_txt in notes:
-            st.warning(n_txt, icon="💡")
+            st.warning(n_txt, icon=":material/lightbulb:")
 
-        with st.expander("💵 Monthly Payment & Budget Calculator (Optional)", expanded=False):
+        with st.expander(":material/calculate: Monthly Payment & Budget Calculator (Optional)", expanded=False):
             p1, p2 = st.columns(2)
             down_pct = p1.slider("Down payment (%)", 0, 50, 20, step=5)
             rate_pct = p2.slider("Mortgage interest rate (%)", 3.0, 9.0, 6.5, step=0.1)
@@ -527,7 +529,7 @@ with tab_val:
             )
 
     with right:
-        st.markdown("#### 🗺️ Pin Your Home's Location")
+        st.markdown("#### :material/map: Pin Your Home's Location")
         st.caption("Click anywhere on the map to move your home there. Blue dots are real homes that sold recently.")
         carto_key = st.secrets.get("CARTO_API_KEY", "") if hasattr(st, "secrets") else ""
         if carto_key:
@@ -555,7 +557,7 @@ with tab_val:
             st.rerun()
 
     st.divider()
-    st.subheader("🏘️ Similar Homes That Recently Sold Nearby")
+    st.subheader(":material/holiday_village: Similar Homes That Recently Sold Nearby")
     comps_df = sales_within(lat, lon, 3.0)
     comps_df = comps_df[(comps_df["LivingArea"].between(SPEC.LivingArea * 0.7, SPEC.LivingArea * 1.3)) &
                         ((comps_df["BedroomsTotal"] - SPEC.BedroomsTotal).abs() <= 1)].head(10)
@@ -590,11 +592,12 @@ with tab_val:
         "WideRange_Low": round(wide_lo), "WideRange_High": round(wide_hi),
         "Reliability": rel_label, "GeneratedAt": datetime.now().isoformat(timespec="seconds"),
     }])
-    st.download_button("⬇️ Save This Estimate (CSV)", report.to_csv(index=False), "home_valuation.csv", "text/csv")
+    st.download_button("Save This Estimate (CSV)", report.to_csv(index=False), "home_valuation.csv", "text/csv",
+                       icon=":material/download:")
 
 with tab_scout:
     st.markdown(
-        "### 🚶 Street Scout: Drag the Walker Across the Neighborhood\n"
+        "### :material/directions_walk: Street Scout: Drag the Walker Across the Neighborhood\n"
         "Curious how much **your exact house** (with the rooms and features you entered on the left) would cost "
         "a few blocks over, closer to the beach, or across a school district line?  \n"
         "**Drag the orange person** anywhere on the map below—or **click any street**—to see the live price estimate "
@@ -637,7 +640,7 @@ with tab_scout:
 
 with tab_whatif:
     st.markdown(
-        "### 🔧 Home Upgrades & What-If Calculator\n"
+        "### :material/build: Home Upgrades & What-If Calculator\n"
         "See how adding features or changing the size of **this home in this neighborhood** typically changes its estimated sale price."
     )
     base = SPEC.model_dump()
@@ -669,7 +672,7 @@ with tab_whatif:
         "not the construction cost of remodeling."
     )
 
-    st.subheader("📐 How Home Size Affects Value in This Neighborhood")
+    st.subheader(":material/square_foot: How Home Size Affects Value in This Neighborhood")
     sizes = np.linspace(max(400, SPEC.LivingArea * 0.5), min(12000, SPEC.LivingArea * 2.0), 25)
     size_batch = pd.concat([make_rows(PropertySpec(**{**base, "LivingArea": float(sz)}), loc_df)
                             for sz in sizes], ignore_index=True)
@@ -682,7 +685,7 @@ with tab_whatif:
 
 with tab_about:
     st.markdown(f"""
-### ℹ️ How This Home Value Explorer Works (In Plain English)
+### :material/info: How This Home Value Explorer Works (In Plain English)
 
 1. **You describe the home:** Pick a quick preset on the left (like a *Typical Family Home*) or type in the indoor square footage, bedrooms, bathrooms, and yard size. You can also check optional extras like a pool, view, or garage.
 2. **We look at the exact neighborhood:** When you pick a city, enter a ZIP code, or click a street on the map, the app checks the local **ZIP code**, **city**, **school district**, distance to major job centers, and **real nearby homes** that sold between January and June 2025.
@@ -690,12 +693,12 @@ with tab_about:
 
 ---
 
-### 💡 Good to Know When Pricing a Real Home
+### :material/lightbulb: Good to Know When Pricing a Real Home
 * **Interior condition matters:** Two identical houses on the same street can sell for 10%–15% apart if one has a brand-new designer kitchen and the other needs a new roof. Use the lower end of the **Typical Selling Range** for homes needing work and the upper end for newly remodeled homes.
 * **No listing-price shortcuts:** Unlike sites that simply copy a home's active asking price, this tool estimates value purely from the home's physical features and location—so it works on **any** home, whether or not it is currently for sale.
 """)
 
-    with st.expander("🔬 Technical & Data Science Details (For Instructors & Analysts)", expanded=False):
+    with st.expander(":material/science: Technical & Data Science Details (For Instructors & Analysts)", expanded=False):
         st.markdown(f"""
 * **Model Architecture (Week 7 Champion Super-Ensemble):** Validation-weighted blend of 5 gradient-boosted decision tree models across 53 engineered features (Log-scale XGBoost `45.5%`, Log-scale LightGBM `47.0%`, Log-scale CatBoost `7.5%`, plus Dollar-scale LightGBM & XGBoost), using Duan smearing correction.
 * **Training & Evaluation Split:** Trained chronologically on `{len(SALES[SALES['CloseDate'] < '2025-06-01']):,}` CRMLS single-family residential sales (Jan–May 2025) and evaluated out-of-time on `{hm['n']:,}` June 2025 sales:
