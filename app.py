@@ -17,12 +17,11 @@ Designed for everyday homebuyers, homeowners, and California real estate stakeho
 """
 from __future__ import annotations
 
-import base64
 import html
 import json
 import math
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import folium
@@ -235,34 +234,57 @@ def fetch_trestle_media_batch(listing_keys: tuple[str, ...]) -> dict[str, dict[s
 
 
 @st.cache_data(ttl=3600, max_entries=64, show_spinner=False)
-def fetch_street_view_b64(lat: float, lon: float) -> dict[str, str] | None:
-    """Fetch Google Street View server-side as a base64 data URI so the key is never exposed."""
-    api_key = _get_env_or_secret("GOOGLE_MAPS_API_KEY", "").strip()
-    if not api_key:
+def fetch_mapillary_street_photo(lat: float, lon: float) -> dict[str, str] | None:
+    """Fetch the closest Mapillary street-level image near (lat, lon) server-side."""
+    token = (
+        _get_env_or_secret("MAPILLARY_ACCESS_TOKEN", "").strip()
+        or _get_env_or_secret("MAPILLARY_API_KEY", "").strip()
+    )
+    if not token:
         return None
-    loc_str = f"{lat:.5f},{lon:.5f}"
+    pad = 0.0025  # ~250m search box around pinned spot
+    bbox = f"{lon - pad:.5f},{lat - pad:.5f},{lon + pad:.5f},{lat + pad:.5f}"
     try:
-        meta = requests.get(
-            "https://maps.googleapis.com/maps/api/streetview/metadata",
-            params={"location": loc_str, "source": "outdoor", "key": api_key},
-            timeout=5,
-        )
-        meta.raise_for_status()
-        mj = meta.json()
-        if mj.get("status") != "OK":
-            return None
-        img = requests.get(
-            "https://maps.googleapis.com/maps/api/streetview",
-            params={"size": "800x480", "location": loc_str, "source": "outdoor", "fov": 85, "key": api_key},
+        resp = requests.get(
+            "https://graph.mapillary.com/images",
+            params={
+                "fields": "id,thumb_1024_url,captured_at,geometry",
+                "bbox": bbox,
+                "is_pano": "false",
+                "limit": 8,
+            },
+            headers={"Authorization": f"OAuth {token}"},
             timeout=6,
         )
-        img.raise_for_status()
-        if not img.headers.get("Content-Type", "").startswith("image/"):
-            return None
-        b64 = base64.b64encode(img.content).decode("ascii")
-        return {"url": f"data:image/jpeg;base64,{b64}", "date": str(mj.get("date") or "")}
+        resp.raise_for_status()
+        items = resp.json().get("data") or []
     except Exception:
         return None
+
+    best: tuple[float, dict[str, Any]] | None = None
+    cos_lat = math.cos(math.radians(lat))
+    for item in items:
+        url = str(item.get("thumb_1024_url") or "")
+        coords = (item.get("geometry") or {}).get("coordinates") or []
+        if not url.startswith("https://") or len(coords) < 2:
+            continue
+        ilon, ilat = float(coords[0]), float(coords[1])
+        d_km = math.hypot((ilat - lat) * 111.0, (ilon - lon) * 111.0 * cos_lat)
+        if best is None or d_km < best[0]:
+            best = (d_km, item)
+
+    if not best:
+        return None
+    d_km, item = best
+    cap_ms = item.get("captured_at")
+    cap_str = ""
+    if isinstance(cap_ms, (int, float)) and cap_ms > 0:
+        cap_str = datetime.fromtimestamp(cap_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m")
+    return {
+        "url": str(item["thumb_1024_url"]),
+        "date": cap_str,
+        "dist_mi": f"{d_km * MILES_PER_KM:.2f}",
+    }
 
 
 _CITY_WIKI_SLUGS: dict[str, str] = {
@@ -401,16 +423,16 @@ def matched_style_photo(spec: PropertySpec) -> tuple[str, dict[str, str]]:
 
 
 def resolve_location_photo(lat: float, lon: float, city: str, spec: PropertySpec) -> dict[str, str]:
-    """Resolve the best photo for the pinned spot: Street View -> nearest CRMLS sale -> style match."""
-    sv = fetch_street_view_b64(round(lat, 5), round(lon, 5))
+    """Resolve the best photo for the pinned spot: Mapillary Street View -> nearest CRMLS sale -> style match."""
+    sv = fetch_mapillary_street_photo(round(lat, 5), round(lon, 5))
     if sv:
-        date_note = f" (captured {sv['date']})" if sv.get("date") else ""
+        date_note = f" · Captured {sv['date']}" if sv.get("date") else ""
         return {
             "url": sv["url"],
-            "alt": f"Street-level view near {city}",
-            "badge": f"Street View · {city}",
+            "alt": f"Mapillary street-level view near {city}",
+            "badge": f"Street View · {sv['dist_mi']} mi away",
             "title": f"Exact Street View · {city}",
-            "sub": f"Live street-level imagery at your pinned coordinates{date_note}.",
+            "sub": f"Mapillary street-level imagery near your pinned coordinates{date_note}.",
         }
 
     if "ListingKey" in SALES.columns:
