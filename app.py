@@ -116,6 +116,14 @@ BUNDLE, ASSETS, SALES, TREE = R["bundle"], R["assets"], R["sales"], R["tree"]
 LK = ASSETS["lookups"]
 
 
+def _get_secret(key: str, default: str = "") -> str:
+    """Safely read a Streamlit secret when secrets.toml is absent (e.g. cloud deploy)."""
+    try:
+        return str(st.secrets.get(key, default))
+    except Exception:
+        return default
+
+
 def fmt_money(v: float) -> str:
     if not np.isfinite(v):
         return "—"
@@ -531,7 +539,7 @@ with tab_val:
     with right:
         st.markdown("#### :material/map: Pin Your Home's Location")
         st.caption("Click anywhere on the map to move your home there. Blue dots are real homes that sold recently.")
-        carto_key = st.secrets.get("CARTO_API_KEY", "") if hasattr(st, "secrets") else ""
+        carto_key = _get_secret("CARTO_API_KEY", "")
         if carto_key:
             fmap = folium.Map(location=[lat, lon], zoom_start=14, tiles=None)
             folium.TileLayer(
@@ -621,7 +629,7 @@ with tab_scout:
         a.metric("Most Affordable Spot in View", fmt_money(min(vals)))
         b.metric("Typical Spot in View", fmt_money(float(np.median(vals))))
         c.metric("Priciest Spot in View", fmt_money(max(vals)))
-    carto_key = st.secrets.get("CARTO_API_KEY", "") if hasattr(st, "secrets") else ""
+    carto_key = _get_secret("CARTO_API_KEY", "")
     tile_url = (
         f"https://basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}.png?key={carto_key}"
         if carto_key
