@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T20:32:00Z",
+  "title": "Design System: California Home Value Explorer",
+  "extensions": {
+    "colorMeta": {
+      "pacific-slate": { "role": "primary", "displayName": "Deep Pacific Slate", "canonical": "#183140", "tonalRamp": ["#10222D", "#183140", "#2C4B5E", "#EBF1F5"] },
+      "burnt-persimmon": { "role": "primary", "displayName": "Burnt Persimmon", "canonical": "#C24124", "tonalRamp": ["#A9361C", "#C24124", "#D9532F", "#FEF4EE"] },
+      "coastal-teal": { "role": "secondary", "displayName": "Coastal Teal", "canonical": "#0F766E", "tonalRamp": ["#0F5132", "#0F766E", "#E6F4F1"] },
+      "cool-limestone": { "role": "neutral", "displayName": "Cool Limestone", "canonical": "#F4F5F3", "tonalRamp": ["#FFFFFF", "#F4F5F3", "#ECEEEB", "#D8DCE0"] },
+      "slate-muted": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#4A5866", "tonalRamp": ["#183140", "#4A5866", "#8A96A3"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Archivo 800)", "purpose": "Landing hero headline only." },
+      "headline": { "displayName": "Headline (Archivo 800)", "purpose": "Explorer workspace H1 title." },
+      "title": { "displayName": "Section Title (Archivo 700)", "purpose": "Section H2 headings across landing and explorer." },
+      "body": { "displayName": "Body (Source Sans 3)", "purpose": "Plain-English valuation copy and methodology notes (max 68ch)." },
+      "label": { "displayName": "Data & Labels (Source Sans 3)", "purpose": "Tabular metrics, captions, coordinates, and comparison tables." }
+    },
+    "shadows": [
+      { "name": "card-subtle", "value": "0 2px 10px rgba(24, 49, 64, 0.06)", "purpose": "Ambient grounding on flat hairline-bordered white cards." },
+      { "name": "hero-elevated", "value": "0 8px 28px rgba(24, 49, 64, 0.12)", "purpose": "Full-bleed landing hero architectural showcase frame." },
+      { "name": "map-overlay", "value": "0 4px 18px rgba(24, 49, 64, 0.14)", "purpose": "Floating Street Scout live readout panel." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Snappy button feedback (150ms), card border focus (180ms), range marker glide (320ms), and subtle inner-photo hover zoom (420ms)." },
+      { "name": "hero-parallax", "value": "view-timeline: --hero-view block; animation-range: entry 0% exit 100%", "purpose": "Two-layer CSS scroll-driven parallax across the architectural hero photo (-5% to +5%) and headline scrim (0 to -22px), gated by @supports and prefers-reduced-motion." },
+      { "name": "story-parallax", "value": "view-timeline: --story-view block; animation-range: entry 0% exit 100%", "purpose": "Subtle vertical parallax (-5% to +5%) on the architectural interior photograph." },
+      { "name": "card-arrival", "value": "animation-timeline: view(block); animation-range: entry 0% entry 28%", "purpose": "Whisper-quiet arrival (translateY(14px) -> 0, opacity 0.88 -> 1) on style, market, and ledger items." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "maxWidth": "640px", "behavior": "Single-column snap-grid and scout KPIs; compact hero scrim." },
+      { "name": "tablet", "maxWidth": "768px", "behavior": "Collapses top landing nav links; stacks 2x2 proof strip below 820px." }
+    ],
+    "narrative": {
+      "northStar": "Case Study House Monograph",
+      "directionSeed": "seed:115e146254a1dd65",
+      "antiReferences": [
+        "Warm cream serif AI templates",
+        "Dark-mode SaaS emoji grids",
+        "Category-default stock Streamlit widgets"
+      ]
+    }
+  }
+}

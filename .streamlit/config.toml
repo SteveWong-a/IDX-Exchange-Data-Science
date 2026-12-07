@@ -1,6 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#0B5394"
-backgroundColor = "#FAF9F6"
-secondaryBackgroundColor = "#F3F1EC"
-textColor = "#1F2937"
+primaryColor = "#C24124"
+backgroundColor = "#F4F5F3"
+secondaryBackgroundColor = "#ECEEEB"
+textColor = "#183140"
+
+[client]
+toolbarMode = "minimal"
+
+[runner]
+magicEnabled = false

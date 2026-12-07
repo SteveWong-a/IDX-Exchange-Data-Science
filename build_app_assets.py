@@ -62,9 +62,10 @@ for b in range(len(BAND_EDGES) - 1):
     })
 print(pd.DataFrame(intervals).round(3).to_string())
 
-sales_cols = ["Latitude", "Longitude", "ClosePrice", "CloseDate", "City", "PostalCode", "CountyOrParish",
-              "LivingArea", "BedroomsTotal", "BathroomsTotalInteger", "LotSizeSquareFeet", "YearBuilt",
-              "PoolPrivateYN", "ViewYN", "DistrictNa"]
+df["ListingKey"] = df["ListingKey"].astype(str)
+sales_cols = ["ListingKey", "Latitude", "Longitude", "ClosePrice", "CloseDate", "City", "PostalCode",
+              "CountyOrParish", "LivingArea", "BedroomsTotal", "BathroomsTotalInteger",
+              "LotSizeSquareFeet", "YearBuilt", "PoolPrivateYN", "ViewYN", "DistrictNa"]
 assets = {
     "lookups": lk,
     "intervals": intervals,

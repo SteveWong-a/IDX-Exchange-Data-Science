@@ -13,3 +13,5 @@ folium>=0.17
 streamlit-folium>=0.22
 plotly>=6.0
 pydantic>=2.0
+requests>=2.31
+python-dotenv>=1.0
