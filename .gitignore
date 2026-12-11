@@ -29,4 +29,5 @@ Thumbs.db
 .idea/
 catboost_info/
 build_04_notebook.py
+presentation_snapshots/
 

@@ -1762,6 +1762,11 @@ iframe[title="st.iframe"] {{
   border-radius: 2px !important;
 }}
 
+[data-testid="stSliderThumbValue"] {{
+  white-space: nowrap !important;
+  width: max-content !important;
+}}
+
 .stButton > button, .stDownloadButton > button {{
   border-radius: 2px !important;
   font-weight: 600 !important;
@@ -2548,8 +2553,8 @@ elif selected_tab == "Street Scout":
         "a few blocks over, closer to the coast, or across a school district line. "
         "**Drag the orange walker**, **click any street**, or click the map and use your **arrow keys**."
     )
-    s1, s2, s3 = st.columns([1.1, 1.1, 1.8])
-    radius_mi = s1.slider("Map coverage radius (miles)", 1.0, 7.0, 2.5, 0.5)
+    s1, s2, s3 = st.columns([1.3, 1.1, 1.6])
+    radius_mi = s1.slider("Map coverage radius (miles)", 1.0, 7.0, 2.5, 0.5, format="%.1f")
     radius_km = min(MAX_RADIUS_KM, radius_mi * KM_PER_MILE)
     detail_choice = s2.selectbox("Map smoothness", ["Balanced (Recommended)", "Fast", "Extra Detailed"], index=0)
     res = {"Fast": 22, "Balanced (Recommended)": 34, "Extra Detailed": 45}[detail_choice]
@@ -2709,7 +2714,11 @@ else:
         fig_tech.add_vline(
             x=price, line_dash="dash", line_color="#C24124", line_width=2,
             annotation_text="Final Blend", annotation_font_color="#C24124",
+            annotation_position="top",
+            annotation=dict(yshift=10),
         )
-        style_plotly(fig_tech, height=250, xaxis_title="Predicted price ($)")
-        fig_tech.update_xaxes(tickprefix="$", tickformat=",.0f")
+        style_plotly(fig_tech, height=275, xaxis_title="Predicted price ($)")
+        x_max = max(float(np.max(comps)), float(price)) * 1.18
+        fig_tech.update_layout(margin=dict(t=36))
+        fig_tech.update_xaxes(tickprefix="$", tickformat=",.0f", range=[0, x_max])
         st.plotly_chart(fig_tech, width="stretch", config={"displayModeBar": False})

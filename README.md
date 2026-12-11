@@ -13,7 +13,7 @@ for out-of-time evaluation.
 
 | File | Purpose |
 | --- | --- |
-| `01_exploration.py` | Exploratory data analysis |
+| `01_exploration.ipynb` | Exploratory data analysis (notebook; `01_exploration.py` is the script equivalent) |
 | `02_preprocessing.ipynb` | Loads monthly raw sales, filters and prepares the modeling dataset |
 | `03_baseline_model.ipynb` | Linear/Ridge baseline |
 | `04_model_comparison.ipynb` | Decision Tree, Random Forest and initial boosting comparisons |
